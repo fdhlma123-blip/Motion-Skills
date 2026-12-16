@@ -39,7 +39,7 @@ try{
    const g=await page.evaluate(()=>{const r=id=>{const b=document.getElementById(id).getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom};};return {title:r("title"),body:r("body"),eyebrow:r("eyebrow"),caption:r("caption"),w:innerWidth,h:innerHeight};});
    for(const key of ["title","body","eyebrow","caption"]){const b=g[key];if(b.left<0||b.right>g.w||b.top<0||b.bottom>g.h)overflow.push({scene:s,point:t,element:key,box:b});}
    const intersects=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
-   for(const [a,b] of [["eyebrow","title"],["title","body"],["body","caption"]])if(intersects(g[a],g[b]))overlaps.push({scene:s,point:t,elements:[a,b]});
+   for(const [a,b] of [["eyebrow","title"],["title","body"],["body","caption"]])if(intersects(g[a],g[b]))overlaps.push({scene:s,point:t,elements:[a,b],boxes:{[a]:g[a],[b]:g[b]}});
    const sample=path.join(out,"qa-scene-"+(s+1)+"-"+(t===0?"start":t===.5?"mid":"end")+".png");
    fs.writeFileSync(sample,await page.screenshot());
   }
