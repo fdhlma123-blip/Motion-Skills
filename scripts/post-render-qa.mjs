@@ -28,17 +28,23 @@ if(audioStream){const loud=spawnSync("ffmpeg",["-hide_banner","-i",video,"-af","
 }
 checks.loudnessMeasured=!audioStream||!!loudness;if(!checks.loudnessMeasured)issues.push("Could not measure final audio loudness.");
 const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});let overflow=[],overlaps=[];
-try{const page=await browser.newPage({viewport:{width:p.format.width,height:p.format.height}});await page.goto(pathToFileURL(path.join(root,"src/player.html")).href);await page.evaluate(()=>document.fonts.ready);
-for(let s=0;s<p.scenes.length;s++){const start=p.scenes.slice(0,s).reduce((a,x)=>a+x.duration,0);for(const t of [0,.5,.95]){
- const sec=start+p.scenes[s].duration*t,frame=Math.round(sec*p.format.fps);
- await page.evaluate(({p,frame,s,t})=>window.drawFrame(p,frame,s,t,1),{p,frame,s,t});
- const g=await page.evaluate(()=>{const r=id=>{const b=document.getElementById(id).getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom}};return {title:r("title"),body:r("body"),eyebrow:r("eyebrow"),caption:r("caption"),w:innerWidth,h:innerHeight};});
- for(const key of ["title","body","eyebrow","caption"]){const b=g[key];if(b.left<0||b.right>g.w||b.top<0||b.bottom>g.h)overflow.push({scene:s,point:t,element:key,box:b});}
- const intersects=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
- for(const [a,b] of [["eyebrow","title"],["title","body"],["body","caption"]])if(intersects(g[a],g[b]))overlaps.push({scene:s,point:t,elements:[a,b]});
- const sample=path.join(out,"qa-scene-"+(s+1)+"-"+(t===0?"start":t===.5?"mid":"end")+".png");fs.writeFileSync(sample,await page.screenshot());
-}}
-catch(e){issues.push("Browser geometry QA failed: "+e.message);}finally{await browser.close();}
+try{
+ const page=await browser.newPage({viewport:{width:p.format.width,height:p.format.height}});
+ await page.goto(pathToFileURL(path.join(root,"src/player.html")).href);await page.evaluate(()=>document.fonts.ready);
+ for(let s=0;s<p.scenes.length;s++){
+  const start=p.scenes.slice(0,s).reduce((a,x)=>a+x.duration,0);
+  for(const t of [0,.5,.95]){
+   const sec=start+p.scenes[s].duration*t,frame=Math.round(sec*p.format.fps);
+   await page.evaluate(({p,frame,s,t})=>window.drawFrame(p,frame,s,t,1),{p,frame,s,t});
+   const g=await page.evaluate(()=>{const r=id=>{const b=document.getElementById(id).getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom};};return {title:r("title"),body:r("body"),eyebrow:r("eyebrow"),caption:r("caption"),w:innerWidth,h:innerHeight};});
+   for(const key of ["title","body","eyebrow","caption"]){const b=g[key];if(b.left<0||b.right>g.w||b.top<0||b.bottom>g.h)overflow.push({scene:s,point:t,element:key,box:b});}
+   const intersects=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+   for(const [a,b] of [["eyebrow","title"],["title","body"],["body","caption"]])if(intersects(g[a],g[b]))overlaps.push({scene:s,point:t,elements:[a,b]});
+   const sample=path.join(out,"qa-scene-"+(s+1)+"-"+(t===0?"start":t===.5?"mid":"end")+".png");
+   fs.writeFileSync(sample,await page.screenshot());
+  }
+ }
+}catch(e){issues.push("Browser geometry QA failed: "+e.message);}finally{await browser.close();}
 checks.textWithinFrame=overflow.length===0;checks.textNoOverlap=overlaps.length===0;
 if(overflow.length)issues.push("Text extends outside the frame.");if(overlaps.length)issues.push("Text elements overlap.");
 const sheet=spawnSync("ffmpeg",["-y","-pattern_type","glob","-i",path.join(out,"qa-scene-*.png"),"-vf","scale=240:-1,tile=3x3","-frames:v","1",path.join(out,"contact-sheet.jpg")],{encoding:"utf8"});
