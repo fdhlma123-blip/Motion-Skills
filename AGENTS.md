@@ -1,6 +1,6 @@
 # Agent operating guide
 
-Read .agents/skills/arabic-motion-studio/SKILL.md before video work. Run npm ci && npm run video -- --project projects/demo/project.json. Requires Node 22+ and FFmpeg; Actions supplies the cloud runner.
+Read .agents/skills/arabic-motion-studio/SKILL.md before video work. Run npm install && npm run video -- --project projects/demo/project.json. Requires Node 22+ and FFmpeg; Actions supplies the cloud runner.
 
 Rules:
 - Every new user video: present exactly three materially different concepts, then STOP before scene-code authoring until the user chooses.
@@ -11,5 +11,5 @@ Rules:
 - Document all external assets and licenses in SOURCES.md. No unlicensed music or SFX.
 - Automated QA is not human approval; human_approval remains pending-human-qa.
 
-Commands: npm run video -- --project projects/demo/project.json; npm run qa -- --project projects/demo/project.json; python scripts/generate_voiceover.py --project projects/demo/project.json; npm run validate.
+Commands: npm install; npm run video -- --project projects/demo/project.json; npm run qa -- --project projects/demo/project.json; python scripts/generate_voiceover.py --project projects/demo/project.json; npm run validate.
 No phone-local Node, browser or FFmpeg is required for cloud rendering.
