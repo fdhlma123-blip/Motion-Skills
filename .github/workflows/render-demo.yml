@@ -2,6 +2,8 @@ name: Arabic Motion Demo
 on:
   push:
     branches: [feat/arabic-motion-skill-foundation]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,7 +20,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
