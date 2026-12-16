@@ -9,19 +9,21 @@ const out=path.resolve(root,p.output||"dist/"+p.id),video=path.join(out,"video.m
 if(!checks.videoExists)issues.push("Missing rendered MP4.");
 const probe=spawnSync("ffprobe",["-v","error","-show_entries","stream=width,height,r_frame_rate,codec_name:format=duration","-of","json",video],{encoding:"utf8"});
 if(probe.status!==0)issues.push("ffprobe could not inspect output.");else{const meta=JSON.parse(probe.stdout),v=meta.streams?.[0];checks.dimensions=v?.width===p.format.width&&v?.height===p.format.height;checks.h264=v?.codec_name==="h264";checks.duration=Number(meta.format?.duration)>0;if(!checks.dimensions)issues.push("Unexpected dimensions.");if(!checks.h264)issues.push("Output is not H.264.");}
-const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});let overflow=[];
+const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});let overflow=[],overlaps=[];
 try{const page=await browser.newPage({viewport:{width:p.format.width,height:p.format.height}});await page.goto(pathToFileURL(path.join(root,"src/player.html")).href);await page.evaluate(()=>document.fonts.ready);
 for(let s=0;s<p.scenes.length;s++){const start=p.scenes.slice(0,s).reduce((a,x)=>a+x.duration,0);for(const t of [0,.5,.95]){
 const frame=Math.round((start+p.scenes[s].duration*t)*p.format.fps);
 await page.evaluate(({p,frame,s,t})=>window.drawFrame(p,frame,s,t,1),{p,frame,s,t});
 const g=await page.evaluate(()=>{const r=id=>{const b=document.getElementById(id).getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom}};return {title:r("title"),body:r("body"),eyebrow:r("eyebrow"),w:innerWidth,h:innerHeight};});
 for(const key of ["title","body","eyebrow"]){const b=g[key];if(b.left<0||b.right>g.w||b.top<0||b.bottom>g.h)overflow.push({scene:s,point:t,element:key,box:b});}
-if(s===0&&t===0)fs.writeFileSync(path.join(out,"qa-start.png"),await page.screenshot());
-if(t===.5)fs.writeFileSync(path.join(out,"qa-scene-"+(s+1)+"-mid.png"),await page.screenshot());
-if(s===p.scenes.length-1&&t===.95)fs.writeFileSync(path.join(out,"qa-end.png"),await page.screenshot());
+const intersects=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+for(const [a,b] of [["eyebrow","title"],["title","body"]])if(intersects(g[a],g[b]))overlaps.push({scene:s,point:t,elements:[a,b]});
+const sample=path.join(out,"qa-scene-"+(s+1)+"-"+(t===0?"start":t===.5?"mid":"end")+".png");
+fs.writeFileSync(sample,await page.screenshot());
 }}}catch(e){issues.push("Browser geometry QA failed: "+e.message);}finally{await browser.close();}
-checks.textWithinFrame=overflow.length===0;if(overflow.length)issues.push("Text extends outside the frame.");
-const sheet=spawnSync("ffmpeg",["-y","-i",video,"-vf","fps=1/2,scale=240:-1,tile=3x3","-frames:v","1",path.join(out,"contact-sheet.jpg")],{encoding:"utf8"});
+checks.textWithinFrame=overflow.length===0;checks.textNoOverlap=overlaps.length===0;
+if(overflow.length)issues.push("Text extends outside the frame.");if(overlaps.length)issues.push("Text elements overlap.");
+const sheet=spawnSync("ffmpeg",["-y","-pattern_type","glob","-i",path.join(out,"qa-scene-*.png"),"-vf","scale=240:-1,tile=3x3","-frames:v","1",path.join(out,"contact-sheet.jpg")],{encoding:"utf8"});
 checks.contactSheet=sheet.status===0&&fs.existsSync(path.join(out,"contact-sheet.jpg"));if(!checks.contactSheet)issues.push("Contact sheet generation failed.");
-const report={project:p.id,automated_status:issues.length?"automated-fail":"automated-pass",human_approval:"pending-human-qa",checks,issues,overflow,contact_sheet:"contact-sheet.jpg",video:"video.mp4"};
+const report={project:p.id,automated_status:issues.length?"automated-fail":"automated-pass",human_approval:"pending-human-qa",checks,issues,overflow,overlaps,contact_sheet:"contact-sheet.jpg",video:"video.mp4"};
 fs.writeFileSync(path.join(out,"visual-qa.json"),JSON.stringify(report,null,2));console.log(JSON.stringify(report,null,2));if(issues.length)process.exit(1);
