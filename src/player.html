@@ -14,12 +14,16 @@
 #eyebrow{font-size:clamp(14px,2.2vw,21px);color:var(--accent);font-weight:700}
 #title{font-size:clamp(42px,8.3vw,76px);line-height:1.38;font-weight:700;white-space:pre-line;margin:18px 0 12px;max-width:94%;text-wrap:balance}
 #body{font-size:clamp(19px,3vw,27px);line-height:1.7;color:#b8c8d8;max-width:92%}
+#caption{position:absolute;left:7%;right:7%;bottom:10%;min-height:42px;display:flex;align-items:center;justify-content:center;text-align:center;padding:7px 16px;border:1px solid #ffffff24;border-radius:24px;background:#07111fdc;color:#eaf3fa;font-size:clamp(17px,2.8vw,22px);line-height:1.5;opacity:0;transition:opacity .12s ease;box-shadow:0 8px 28px #0005}
+#caption strong{color:var(--accent);font-weight:700}
 #brand{position:absolute;top:6%;right:9%;font-size:15px;color:#8fa6bd}#meter{position:absolute;bottom:6%;left:9%;right:9%;height:3px;background:#ffffff20;border-radius:9px;overflow:hidden}
 #meter span{display:block;height:100%;width:0;background:var(--accent);box-shadow:0 0 12px var(--accent)}
 #counter{position:absolute;top:6%;left:9%;font-size:13px;color:#91a9bf;direction:ltr}#signal{position:absolute;left:12%;top:34%;width:76%;height:22%;opacity:.7}
 </style></head><body><main id="frame"><div id="grid"></div><div id="glow"></div><div id="ring"></div><div id="core"></div><div id="nodes"></div>
 <svg id="signal" viewBox="0 0 600 180" preserveAspectRatio="none"><path id="path" d="M0 90 Q75 90 110 45 T220 90 T330 90 T440 45 T600 90" fill="none" stroke="#54e2d0" stroke-width="2" stroke-linecap="round" stroke-dasharray="7 13"/></svg>
-<div id="brand">مختبر الحركة الرقمية</div><div id="counter">01 / 03</div><section id="copy"><div id="eyebrow"></div><div id="title"></div><div id="body"></div></section><div id="meter"><span></span></div></main>
+<div id="brand">مختبر الحركة الرقمية</div><div id="counter">01 / 03</div><section id="copy"><div id="eyebrow"></div><div id="title"></div><div id="body"></div></section>
+<div id="caption" lang="ar" dir="rtl"><span id="caption-before"></span><strong id="caption-keyword"></strong><span id="caption-after"></span></div>
+<div id="meter"><span></span></div></main>
 <script>
 const $=id=>document.getElementById(id);
 window.drawFrame=(p,frame,sceneIndex,progress,totalFrames)=>{
@@ -28,6 +32,8 @@ window.drawFrame=(p,frame,sceneIndex,progress,totalFrames)=>{
  $("eyebrow").textContent=s.eyebrow;$("title").textContent=s.title;$("body").textContent=s.body;
  $("counter").textContent=String(sceneIndex+1).padStart(2,"0")+" / "+String(p.scenes.length).padStart(2,"0");
  $("meter").firstElementChild.style.width=(100*frame/totalFrames)+"%";
+ const cue=(p.captions||[]).find(c=>t>=c.start&&t<c.end),cap=$("caption");
+ if(cue){const at=cue.text.indexOf(cue.keyword);$("caption-before").textContent=at<0?cue.text:cue.text.slice(0,at);$("caption-keyword").textContent=at<0?"":cue.keyword;$("caption-after").textContent=at<0?"":cue.text.slice(at+cue.keyword.length);cap.style.opacity="1";}else{cap.style.opacity="0";}
  const ease=1-Math.pow(1-Math.min(1,progress*2.5),3);$("copy").style.transform="translateY("+(38*(1-ease))+"px)";$("copy").style.opacity=String(Math.min(1,progress*3));
  $("ring").style.transform="scale("+(0.78+0.08*Math.sin(t*1.1))+") rotate("+(t*4)+"deg)";$("core").style.transform="scale("+(0.8+0.22*Math.sin(t*3))+")";
  $("glow").style.transform="translate("+Math.sin(t*.45)*22+"px,"+Math.cos(t*.4)*18+"px)";$("path").style.strokeDashoffset=String(-frame*1.8);
