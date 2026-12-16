@@ -1,0 +1,10 @@
+{
+ "id":"replace-with-kebab-case-id",
+ "title":"عنوان الفيديو",
+ "format":{"width":1080,"height":1920,"fps":30},
+ "theme":{"background":"#07111f","accent":"#54e2d0","accent2":"#9a82ff","text":"#f4f7fb","muted":"#9fb0c5"},
+ "narration":{"text":"النص المنطوق منفصل عن النص المعروض.","voice":"ar-SA-HamedNeural","file":"voice.mp3"},
+ "scenes":[{"duration":5,"eyebrow":"تمهيد","title":"عنوان المشهد","body":"النص المساند","visual":"orbit"}],
+ "tailSeconds":0.8,
+ "output":"dist/replace-with-kebab-case-id"
+}

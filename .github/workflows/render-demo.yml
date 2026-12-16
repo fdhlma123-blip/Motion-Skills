@@ -1,0 +1,60 @@
+name: Arabic Motion Demo
+on:
+  push:
+    branches: [feat/arabic-motion-skill-foundation]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: arabic-motion-demo-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core
+      - name: Install dependencies and Chromium
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+      - name: Validate syntax and project
+        run: |
+          npm run validate
+          node --check scripts/render.mjs
+          node --check scripts/post-render-qa.mjs
+          node --check scripts/validate.mjs
+          python -m py_compile scripts/generate_voiceover.py
+      - name: Install optional TTS
+        run: python -m pip install edge-tts
+      - name: Generate optional narration
+        continue-on-error: true
+        run: python scripts/generate_voiceover.py --project projects/demo/project.json --optional
+      - name: Render
+        run: npm run video -- --project projects/demo/project.json
+      - name: Post-render QA
+        run: npm run qa -- --project projects/demo/project.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arabic-motion-demo
+          path: |
+            dist/signal-observatory-demo/video.mp4
+            dist/signal-observatory-demo/contact-sheet.jpg
+            dist/signal-observatory-demo/visual-qa.json
+            dist/signal-observatory-demo/render.json
+            dist/signal-observatory-demo/qa-*.png
+          if-no-files-found: error
+          retention-days: 14

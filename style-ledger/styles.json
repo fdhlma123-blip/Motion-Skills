@@ -1,0 +1,14 @@
+{
+ "version":1,
+ "styles":[{
+  "project":"signal-observatory-demo",
+  "concept":"luminous protocol observatory",
+  "palette":["#07111f","#54e2d0","#9a82ff"],
+  "layout":"radial depth with bottom-aligned kinetic typography",
+  "transitions":["signal sweep","radial dissolve"],
+  "rhythm":"measured six-second visual chapters",
+  "typography":"Noto Sans Arabic bold display and regular support",
+  "metaphor":"digital signal journey through an illuminated network",
+  "date":"2026-12-16"
+ }]
+}
