@@ -3,7 +3,7 @@
 Agent-operated Arabic RTL motion graphics. Browser-native SVG/HTML scenes render frame-by-frame in headless Chromium, FFmpeg encodes the MP4, optional edge-tts generates narration, and GitHub Actions performs cloud rendering.
 
 Quick start (Node 22+ and FFmpeg):
-    npm ci
+    npm install
     npm run video -- --project projects/demo/project.json
 
 Cloud: Actions → Arabic Motion Demo → Run workflow. Download arabic-motion-demo artifact.
