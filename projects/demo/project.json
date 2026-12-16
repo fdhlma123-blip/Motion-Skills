@@ -1,0 +1,14 @@
+{
+ "id":"signal-observatory-demo",
+ "title":"رحلة الإشارة الرقمية",
+ "format":{"width":720,"height":1280,"fps":24},
+ "theme":{"background":"#07111f","accent":"#54e2d0","accent2":"#9a82ff","text":"#f4f7fb","muted":"#9fb0c5"},
+ "narration":{"text":"كل نقرة تبدأ رحلة لا نراها. تتحول البيانات إلى إشارات، وتعبر الشبكات، ثم تصل إلى وجهتها في أجزاء من الثانية. خلف الشاشة عالم كامل يعمل بتناغم.","voice":"ar-SA-HamedNeural","file":"voice.mp3"},
+ "scenes":[
+  {"duration":6,"eyebrow":"ما وراء الشاشة","title":"كل نقرة…\nتبدأ رحلة","body":"إشارة صغيرة تفتح عالماً من الاتصالات","visual":"orbit"},
+  {"duration":6,"eyebrow":"رحلة البيانات","title":"إشارات تعبر\nالشبكات","body":"كل عقدة تنقل الرسالة إلى الخطوة التالية","visual":"network"},
+  {"duration":6,"eyebrow":"النتيجة","title":"تصل في\nأجزاء من الثانية","body":"عالم كامل يعمل بتناغم خلف الشاشة","visual":"arrival"}
+ ],
+ "tailSeconds":0.8,
+ "output":"dist/signal-observatory-demo"
+}

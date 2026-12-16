@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../node_modules/@fontsource/noto-sans-arabic/400.css"><link rel="stylesheet" href="../node_modules/@fontsource/noto-sans-arabic/700.css">
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111f}body{font-family:"Noto Sans Arabic",sans-serif;color:#f4f7fb}
+#frame{width:100vw;height:100vh;position:relative;overflow:hidden;background:radial-gradient(ellipse at 48% 43%,#18374a 0%,#0a1b2b 39%,#07111f 76%)}
+#grid{position:absolute;inset:0;opacity:.15;background-image:radial-gradient(#8db3c8 1px,transparent 1px);background-size:34px 34px}
+#glow{position:absolute;width:70%;aspect-ratio:1;border-radius:50%;filter:blur(75px);opacity:.17;left:15%;top:17%;background:var(--accent)}
+#ring{position:absolute;width:72%;aspect-ratio:1;border:1px solid #6cebd344;border-radius:50%;left:14%;top:22%;box-shadow:0 0 50px #54e2d022,inset 0 0 45px #54e2d011}
+#ring:before,#ring:after{content:"";position:absolute;border:1px solid #9a82ff44;border-radius:50%;inset:12%}#ring:after{inset:26%;border-color:#54e2d055}
+#core{position:absolute;width:22px;height:22px;border-radius:50%;background:var(--accent);box-shadow:0 0 30px var(--accent);left:calc(50% - 11px);top:calc(58% - 11px)}
+#nodes{position:absolute;inset:0}.node{position:absolute;width:13px;height:13px;border-radius:50%;background:var(--accent2);box-shadow:0 0 22px var(--accent2)}
+#copy{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 9% 15%;text-align:right}
+#eyebrow{font-size:clamp(14px,2.2vw,21px);color:var(--accent);font-weight:700}
+#title{font-size:clamp(42px,8.3vw,76px);line-height:1.38;font-weight:700;white-space:pre-line;margin:18px 0 12px;max-width:94%;text-wrap:balance}
+#body{font-size:clamp(19px,3vw,27px);line-height:1.7;color:#b8c8d8;max-width:92%}
+#brand{position:absolute;top:6%;right:9%;font-size:15px;color:#8fa6bd}#meter{position:absolute;bottom:6%;left:9%;right:9%;height:3px;background:#ffffff20;border-radius:9px;overflow:hidden}
+#meter span{display:block;height:100%;width:0;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+#counter{position:absolute;top:6%;left:9%;font-size:13px;color:#91a9bf;direction:ltr}#signal{position:absolute;left:12%;top:34%;width:76%;height:22%;opacity:.7}
+</style></head><body><main id="frame"><div id="grid"></div><div id="glow"></div><div id="ring"></div><div id="core"></div><div id="nodes"></div>
+<svg id="signal" viewBox="0 0 600 180" preserveAspectRatio="none"><path id="path" d="M0 90 Q75 90 110 45 T220 90 T330 90 T440 45 T600 90" fill="none" stroke="#54e2d0" stroke-width="2" stroke-linecap="round" stroke-dasharray="7 13"/></svg>
+<div id="brand">مختبر الحركة الرقمية</div><div id="counter">01 / 03</div><section id="copy"><div id="eyebrow"></div><div id="title"></div><div id="body"></div></section><div id="meter"><span></span></div></main>
+<script>
+const $=id=>document.getElementById(id);
+window.drawFrame=(p,frame,sceneIndex,progress,totalFrames)=>{
+ const s=p.scenes[sceneIndex],t=frame/p.format.fps;
+ document.documentElement.style.setProperty("--accent",p.theme.accent);document.documentElement.style.setProperty("--accent2",p.theme.accent2);
+ $("eyebrow").textContent=s.eyebrow;$("title").textContent=s.title;$("body").textContent=s.body;
+ $("counter").textContent=String(sceneIndex+1).padStart(2,"0")+" / "+String(p.scenes.length).padStart(2,"0");
+ $("meter").firstElementChild.style.width=(100*frame/totalFrames)+"%";
+ const ease=1-Math.pow(1-Math.min(1,progress*2.5),3);$("copy").style.transform="translateY("+(38*(1-ease))+"px)";$("copy").style.opacity=String(Math.min(1,progress*3));
+ $("ring").style.transform="scale("+(0.78+0.08*Math.sin(t*1.1))+") rotate("+(t*4)+"deg)";$("core").style.transform="scale("+(0.8+0.22*Math.sin(t*3))+")";
+ $("glow").style.transform="translate("+Math.sin(t*.45)*22+"px,"+Math.cos(t*.4)*18+"px)";$("path").style.strokeDashoffset=String(-frame*1.8);
+ $("nodes").innerHTML="";for(let i=0;i<9;i++){const a=(i/9)*Math.PI*2+t*.22,d=document.createElement("i");d.className="node";d.style.left=(50+34*Math.cos(a))+"%";d.style.top=(40+18*Math.sin(a))+"%";d.style.opacity=String(.25+.65*(.5+.5*Math.sin(t*2+i)));$("nodes").appendChild(d);}
+ $("ring").style.opacity=s.visual==="arrival"?"0.5":"1";$("signal").style.opacity=s.visual==="network"?"1":".42";
+};
+</script></body></html>
